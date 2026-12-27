@@ -1,3 +1,4 @@
+import catalog from "../crops.json";
 import { useEffect, useMemo, useState } from "react";
 import { MapPin, Search } from "lucide-react";
 import PoolingMap from "../components/map/PoolingMap";
@@ -48,7 +49,7 @@ export default function ExploreMap() {
             </div>
             <div className="map-lot-list">
               {filteredLots.map((lot) => <button key={lot.id} className={`map-lot-item ${selectedLot === lot.id ? "selected" : ""}`} onClick={() => setSelectedLot(lot.id)}>
-                <span className="map-list-emoji">{lot.crop === "Tomato" ? "🍅" : lot.crop === "Onion" ? "🧅" : "🥔"}</span>
+                <span className="map-list-emoji">{catalog[lot.crop]?.emoji || "🌿"}</span>
                 <span className="map-list-copy"><strong>{lot.crop}</strong><small><MapPin size={12} />{lot.village} · {Number(lot.totalKg).toLocaleString()} kg</small></span>
                 <StatusBadge status={lot.status} />
               </button>)}

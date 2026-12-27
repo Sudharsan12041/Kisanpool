@@ -4,12 +4,12 @@ import L from "leaflet";
 import { Marker, Popup } from "react-leaflet";
 import { StatusBadge } from "../ui";
 
-const cropSymbols = { Tomato: "🍅", Onion: "🧅", Potato: "🥔" };
+import catalog from "../../crops.json";
 
 export default function MapMarker({ lot, onSelectLot }) {
   const icon = useMemo(() => L.divIcon({
     className: `lot-marker-icon marker-${String(lot.status).toLowerCase()}`,
-    html: `<span class="marker-pin"><span class="marker-emoji">${cropSymbols[lot.crop] || "🌿"}</span></span>`,
+    html: `<span class="marker-pin"><span class="marker-emoji">${catalog[lot.crop]?.emoji || "🌿"}</span></span>`,
     iconSize: [42, 48],
     iconAnchor: [21, 43],
     popupAnchor: [0, -39],

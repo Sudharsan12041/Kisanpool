@@ -1,10 +1,11 @@
+import catalog from "../crops.json";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartNoAxesCombined, Info, MapPin } from "lucide-react";
 import { getLots, getPriceRange } from "../api";
 import { ErrorState, LoadingState, PageHeading } from "../components/ui";
 
-const crops = ["Tomato", "Onion", "Potato"];
+const crops = Object.keys(catalog);
 
 export default function MarketPrices() {
   const [prices, setPrices] = useState([]);
@@ -60,7 +61,7 @@ export default function MarketPrices() {
           <div className="panel-heading"><div><p className="eyebrow">CROP SNAPSHOT</p><h3>Configured ranges</h3></div></div>
           <div className="price-list">
             {visibleCrops.map((price) => <article className="price-row" key={price.crop}>
-              <span className={`price-crop crop-${price.crop.toLowerCase()}`}>{price.crop === "Tomato" ? "🍅" : price.crop === "Onion" ? "🧅" : "🥔"}</span>
+              <span className={`price-crop crop-${price.crop.toLowerCase()}`}>{catalog[price.crop]?.emoji || "🌿"}</span>
               <span className="price-crop-name"><strong>{price.crop}</strong><small>Platform suggestion</small></span>
               <span className="price-value">₹{price.min}–{price.max}<small>/ kg</small></span>
             </article>)}

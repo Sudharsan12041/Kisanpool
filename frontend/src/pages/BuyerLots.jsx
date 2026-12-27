@@ -1,12 +1,17 @@
+import catalog from "../crops.json";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Search, SlidersHorizontal, ShoppingBasket, Sparkles } from "lucide-react";
-import { getLots, placeOrder } from "../api";
+import { useLang } from "../useLang";
+import { Link, useNavigate } from "react-router-dom";
+import { Search, SlidersHorizontal, ShoppingBasket, ClipboardList } from "lucide-react";
+import { getLots, getAgents, placeOrder } from "../api";
 import LotCard from "../components/LotCard";
 import { EmptyState, ErrorState, LoadingState, PageHeading, StatCard } from "../components/ui";
 
 export default function BuyerLots() {
+  const { t } = useLang();
   const navigate = useNavigate();
+  const [agents, setAgents] = useState([]);
+  const [agentId, setAgentId] = useState("");
   const [lots, setLots] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -21,8 +26,8 @@ export default function BuyerLots() {
 
   useEffect(() => {
     let active = true;
-    getLots()
-      .then((data) => { if (active) { setLots(data); setLoadError(""); } })
+    Promise.all([getLots(), getAgents()])
+      .then(([data, people]) => { if (active) { setAgents(people); setLots(data); setLoadError(""); } })
       .catch((error) => { if (active) setLoadError(error.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -33,11 +38,12 @@ export default function BuyerLots() {
     setRefreshKey((key) => key + 1);
   }
 
-  async function handleOrder(lotId) {
+  async function handleOrder(lot) {
+    const lotId = lot.id;
     setOrderingId(lotId);
     setOrderError("");
     try {
-      const order = await placeOrder(lotId);
+      const order = await placeOrder(lotId, Number(agentId), lot.unitPrice);
       navigate(`/order/${order.orderId}`);
     } catch (error) {
       setOrderError(error.message);
@@ -73,11 +79,11 @@ export default function BuyerLots() {
         eyebrow="DIRECT FROM THE FARM"
         title="A better harvest starts here."
         description="Discover pooled produce from nearby farmers. Order full lots directly, with transparent suggested pricing."
-        action={<span className="market-badge"><Sparkles size={15} /> Farmer pooled</span>}
+        action={<Link className="button button-primary" to="/orders"><ClipboardList size={17} />{t.myOrders}</Link>}
       />
       <div className="stats-grid buyer-stats">
         <StatCard label="Available lots" value={lots.filter((lot) => lot.status !== "ORDERED").length} note="Across all crops and locations" icon={ShoppingBasket} />
-        <StatCard label="Ready to order" value={lots.filter((lot) => lot.status === "READY").length} note="Complete pooled lots" icon={Sparkles} tone="lime" />
+        <StatCard label="Ready to order" value={lots.filter((lot) => lot.status === "READY").length} note="Complete pooled lots" icon={ShoppingBasket} tone="lime" />
         <StatCard label="Crops in season" value={new Set(lots.map((lot) => lot.crop)).size} note="Currently listed on KisanPool" icon={ShoppingBasket} tone="blue" />
       </div>
 
@@ -88,15 +94,21 @@ export default function BuyerLots() {
         </div>
         <div className="filter-toolbar">
           <span className="filter-label"><SlidersHorizontal size={15} /> Filter by</span>
-          <select value={crop} onChange={(event) => setCrop(event.target.value)} aria-label="Filter by crop" className="filter-select"><option value="all">All crops</option><option>Tomato</option><option>Onion</option><option>Potato</option></select>
+          <select value={crop} onChange={(event) => setCrop(event.target.value)} aria-label="Filter by crop" className="filter-select"><option value="all">All crops</option>{Object.keys(catalog).map((name) => <option key={name}>{name}</option>)}</select>
           <select value={location} onChange={(event) => setLocation(event.target.value)} aria-label="Filter by location" className="filter-select"><option value="all">All locations</option>{locations.map((item) => <option key={item}>{item}</option>)}</select>
           <input type="number" min="0" value={minimum} onChange={(event) => setMinimum(event.target.value)} placeholder="Min. kg" aria-label="Minimum available quantity in kilograms" className="filter-select filter-number" />
           <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort lots" className="filter-select sort-select"><option value="recommended">Recommended</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="quantity">Most quantity</option></select>
         </div>
+        <label className="agent-picker field-label">Delivery agent for your order
+          <select className="form-control" value={agentId} onChange={(event) => setAgentId(event.target.value)}>
+            <option value="">{agents.length ? "Choose a delivery agent" : "Waiting for an operator to add an agent"}</option>
+            {agents.map((agent) => <option key={agent.id} value={agent.id}>{agent.username}</option>)}
+          </select>
+        </label>
         {orderError && <p className="inline-error" role="alert">{orderError}</p>}
         {available.length ? (
           <div className="lot-grid">
-            {available.map((lot) => <LotCard key={lot.id} lot={lot} ordering={orderingId === lot.id} onOrder={() => handleOrder(lot.id)} />)}
+            {available.map((lot) => <LotCard key={lot.id} lot={lot} canOrder={!!agentId && orderingId === null} ordering={orderingId === lot.id} onOrder={() => handleOrder(lot)} />)}
           </div>
         ) : (
           <EmptyState title="No lots match those filters" description="Try a different search or clear one of the selected filters." action={<button className="button button-secondary" onClick={() => { setSearch(""); setCrop("all"); setLocation("all"); setMinimum(""); }}>Clear filters</button>} />

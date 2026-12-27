@@ -3,7 +3,7 @@ import { ArrowUpRight, MapPin, UsersRound } from "lucide-react";
 import { useLang } from "../useLang";
 import { CropArt, StatusBadge } from "./ui";
 
-export default function LotCard({ lot, onOrder, ordering }) {
+export default function LotCard({ lot, canOrder, onOrder, ordering }) {
   const { t } = useLang();
   const threshold = Number(lot.thresholdKg) || 0;
   const total = Number(lot.totalKg) || 0;
@@ -21,9 +21,10 @@ export default function LotCard({ lot, onOrder, ordering }) {
         <div className="progress-label"><span>Pooling progress</span><strong>{Math.round(percent)}%</strong></div>
         <div className="progress-track"><div className="progress-fill" style={{ width: `${percent}%` }} /></div>
         <p className="lot-hint">{ready ? "This lot is ready for buyers" : `${remaining.toLocaleString()} kg needed to complete this lot`}</p>
+        {ready && lot.unitPrice != null && <p className="lot-hint">Demo sale · ₹{lot.unitPrice}/kg · <strong>₹{(lot.unitPrice * total).toLocaleString("en-IN")} total</strong></p>}
         <div className="lot-card-footer">
           <div><small>Suggested price</small><strong>₹{lot.priceMin}–{lot.priceMax}<small> / kg</small></strong></div>
-          <button className={`button ${ready ? "button-primary" : "button-disabled"}`} disabled={!ready || ordering} onClick={onOrder}>
+          <button className={`button ${ready ? "button-primary" : "button-disabled"}`} disabled={!ready || lot.unitPrice == null || !canOrder || ordering} onClick={onOrder}>
             {ordering ? "Placing…" : ready ? t.orderLot : "Pooling"}
           </button>
         </div>

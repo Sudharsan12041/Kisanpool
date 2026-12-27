@@ -1,76 +1,53 @@
-import { useNavigate } from "react-router-dom";
-import { ArrowDownRight, ArrowRight, BadgeCheck, Leaf, MapPin, Sprout, Truck, UsersRound } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, CalendarDays, Globe2, MapPin, ShoppingBasket, Sprout, Truck, Weight } from "lucide-react";
+import harvest from "../assets/harvest.jpg";
 import { useLang } from "../useLang";
 
 const roles = [
-  { id: "farmer", path: "/farmer/add", icon: Sprout, title: "I’m a farmer", detail: "Pool your harvest and reach more buyers.", tint: "role-green" },
-  { id: "buyer", path: "/buyer", icon: UsersRound, title: "I’m a buyer", detail: "Source fresh produce directly from farms.", tint: "role-amber" },
-  { id: "agent", path: "/agent", icon: Truck, title: "I’m a delivery agent", detail: "Verify and complete a delivery.", tint: "role-blue" },
+  { path: "/farmer/add", label: "farmer", action: "addProduceNav", icon: Sprout },
+  { path: "/buyer", label: "buyer", action: "browseLots", icon: ShoppingBasket },
+  { path: "/deliveries", label: "deliveryAgent", action: "myDeliveries", icon: Truck },
 ];
 
 export default function RoleSelect() {
-  const navigate = useNavigate();
   const { lang, setLang, t } = useLang();
-
-  function enterRole(role, path) {
-    window.localStorage.setItem("kisanpool-role", role);
-    navigate(path);
-  }
-
   return (
-    <div className="landing-page">
+    <div className="landing-page" lang={lang}>
       <header className="landing-nav">
-        <a className="brand-lockup" href="/">
-          <span className="brand-mark"><Leaf size={21} /></span>
-          <span className="brand-copy"><strong>KisanPool</strong><small>GROW TOGETHER</small></span>
-        </a>
-        <div className="landing-nav-actions"><span className="landing-tag"><span className="live-dot" /> A fairer way to move harvest</span><select className="landing-language" value={lang} onChange={(event) => setLang(event.target.value)} aria-label="Select language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select></div>
+        <Link className="brand-lockup" to="/"><span className="brand-mark"><Sprout /></span><strong>KisanPool</strong></Link>
+        <label className="language-control"><Globe2 size={16} />
+          <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Language">
+            <option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option>
+          </select>
+        </label>
       </header>
-
       <main>
-        <section className="landing-hero">
-          <div className="hero-copy">
-            <p className="eyebrow"><span className="eyebrow-line" /> A smarter harvest starts here</p>
-            <h1>Together, we grow.<br /><span>Together, we earn.</span></h1>
-            <p className="hero-description">
-              Empowering farmers through smart produce pooling, transparent pricing, and a marketplace built on trust.
-            </p>
-            <a href="#get-started" className="button button-primary hero-cta">Get started <ArrowDownRight size={17} /></a>
-            <div className="hero-proof"><BadgeCheck size={17} /><span>Built for a fairer agricultural supply chain</span></div>
-          </div>
-          <div className="hero-visual" aria-label="Illustration of connected farms and pooled produce">
-            <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
-            <div className="sun-disc" />
-            <div className="hero-field field-back" /><div className="hero-field field-front" />
-            <div className="hero-leaf leaf-one">🌿</div><div className="hero-leaf leaf-two">🌱</div>
-            <div className="hero-pool-card"><span className="pool-card-icon"><Sprout size={18} /></span><span><strong>Good things grow together</strong><small>Small harvests. Stronger markets.</small></span><MapPin size={16} /></div>
-            <span className="hero-stamp">FROM<br />FARM TO<br />FAIR PRICE</span>
+        <section className="harvest-banner">
+          <img src={harvest} alt="" fetchPriority="high" />
+          <div className="harvest-copy">
+            <p><MapPin size={16} />{t.region}</p>
+            <h1>{t.harvestHeading}</h1>
+            <div>{t.harvestIntro}</div>
           </div>
         </section>
-
-        <section className="landing-benefits" aria-label="Platform benefits">
-          <div><span className="benefit-icon"><UsersRound size={19} /></span><span><strong>Pool together</strong><small>Bring nearby harvests together</small></span></div>
-          <div><span className="benefit-icon"><BadgeCheck size={19} /></span><span><strong>Trade transparently</strong><small>Clear pricing and order updates</small></span></div>
-          <div><span className="benefit-icon"><Truck size={19} /></span><span><strong>Deliver with trust</strong><small>OTP-confirmed delivery flow</small></span></div>
-        </section>
-
-        <section className="role-section" id="get-started">
-          <div className="role-section-heading">
-            <div><p className="eyebrow">YOUR KISANPOOL</p><h2>How would you like to get started?</h2></div>
-            <p>Choose your workspace to continue.</p>
-          </div>
+        <section className="workspace-picker">
+          <h2>{t.chooseRole}</h2>
           <div className="role-grid">
-            {roles.map(({ id, path, icon: Icon, title, detail, tint }) => (
-              <button key={id} onClick={() => enterRole(id, path)} className="role-card">
-                <span className={`role-card-icon ${tint}`}><Icon size={22} /></span>
-                <span className="role-card-text"><strong>{id === "farmer" ? t.farmer : id === "buyer" ? t.buyer : title}</strong><small>{detail}</small></span>
-                <ArrowRight className="role-arrow" size={18} />
-              </button>
+            {roles.map(({ path, label, action, icon: Icon }) => (
+              <Link to={path} key={path} className={`role-card role-${label}`}>
+                <span className="role-symbol"><Icon size={24} /></span>
+                <span className="role-text"><strong>{t[label]}</strong><small>{t[action]}</small></span>
+                <ArrowUpRight size={19} />
+              </Link>
             ))}
           </div>
         </section>
+        <section className="pool-rules">
+          <h2>{t.poolRules}</h2>
+          <span><MapPin />{t.radius}</span><span><CalendarDays />{t.window}</span><span><Weight />{t.target}</span>
+        </section>
       </main>
-      <footer className="landing-footer"><span>© 2026 KisanPool</span><span>Sell together. Earn more.</span></footer>
+      <footer className="landing-footer">© 2026 KisanPool</footer>
     </div>
   );
 }

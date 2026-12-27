@@ -32,8 +32,8 @@ Middlemen exist because one small farmer cannot do three jobs: gather a truckloa
 |---|---|---|
 | Quality grading | Not connected | Photo model and `POST /grade` endpoint |
 | Price suggestion | Fixed range per crop | Mandi price forecast model |
-| Escrow and payout | Order status only; payment hold is simulated | Real escrow and payout split |
-| Accounts and notifications | Role selection only; no personal accounts or event feed | Authentication, profiles and notification APIs |
+| Escrow and payout | Simulated hold and per-listing payout after confirmed delivery | Real escrow and transfers |
+| Accounts and notifications | Buyer and agent sign-in | Notification events and extended profiles |
 
 ## Run it locally
 
@@ -48,7 +48,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 cd backend
 python -m pip install -r requirements.txt
-python seed_demo.py
+python accounts.py delivery_agent
 python -m uvicorn main:app --reload
 ```
 
@@ -74,34 +74,44 @@ npm run dev
 
 Open http://localhost:5173.
 
+Vite forwards `/api` requests to the backend on port 8000. For a phone rehearsal on the same trusted Wi-Fi, run `npm run dev -- --host 0.0.0.0` and open the Network URL printed by Vite on the phone.
+
+For a hosted build, run `npm ci` and `npm run build` from `frontend`. Serve `dist` with a fallback to `index.html` for app routes. Forward `/api/*` to FastAPI with the `/api` prefix removed before that fallback. For separate frontend and API origins on the same site, set `VITE_API_URL` before building and set `KISANPOOL_FRONTEND_ORIGINS` on the API to the exact frontend origin. Multiple origins are comma-separated. Keep the SQLite database on persistent storage.
+
 ### Reset the demo data
 
 ```powershell
 cd backend
+$env:KISANPOOL_DB = Join-Path $PWD "kisanpool-demo.db"
 python seed_demo.py
+python accounts.py delivery_agent
+python -m uvicorn main:app --reload
 ```
 
-This **erases everything** and reloads the demo data. Run it before every demo.
+Stop the existing backend first. Run these commands from the backend folder in the same terminal. Create the agent only once per demo database. Resetting the dedicated demo database erases orders, listings, lots and demo participants. Registered accounts survive the reset.
 
 ## Demo walkthrough (about 3 minutes)
 
-Start from fresh demo data.
+For the seeded walkthrough, use a disposable database and run the demo reset. Register a farmer from the Farmer workspace and a buyer from the Buyer workspace. Create the delivery agent locally with `python accounts.py delivery_agent` and a password of at least 12 characters. Use a separate browser profile for the agent to keep both sessions open.
 
 | # | Who | Do this | You should see |
 |---|---|---|---|
 | 1 | Buyer | Open **Buyer** | Onion lot "Ready to order". Tomato lot "Needs 300 kg more" with a disabled button |
-| 2 | Farmer | Open **Farmer**: Tomato, 300 kg, Peelamedu, harvest date 29-10-2026, Submit | "Your produce joined lot #1!" and "It is full and ready for buyers" |
-| 3 | Buyer | **Refresh**, then **Order Lot** on Tomato | Order page with a 4-digit OTP |
-| 4 | Agent | **Open delivery agent screen**, enter the OTP, **Verify OTP & confirm delivery** | "Delivery verified"; quality grading remains unavailable |
-| 5 | Buyer | **Refresh status** on the order page | OTP hidden and "Delivered" highlighted. Grading and payment remain pending until backend services exist |
+| 2 | Farmer | Open **Farmer**: Tomato, 300 kg, Peelamedu, harvest date printed by the seed script, Submit | "Your produce joined lot #1!" and "It is full and ready for buyers" |
+| 3 | Buyer | Select the delivery agent, then **Order Lot** on Tomato | Order page with a 4-digit OTP |
+| 4 | Agent | Sign in to the assigned agent account, enter the order number and OTP, **Verify OTP & confirm delivery** | "Delivery verified"; quality grading remains unavailable |
+| 5 | Buyer | **Refresh status** on the order page | OTP hidden and "Delivered" highlighted |
+| 6 | Farmer | Open **My Listings** and refresh | The 300 kg tomato listing shows a simulated ₹6,600 payout at the saved ₹22/kg rate. Each farmer sees their own contributions and total. |
 
-The demo data uses fixed dates (see `backend/seed_demo.py`). A farmer's harvest date must be within 3 days of the lot's date (25 to 31 Oct 2026 for the tomato lot), or a new lot is created.
+Seed dates are relative to the day you run the reset. Tomato checkout uses ₹22/kg, so the 2,000 kg lot totals ₹44,000. Each sale uses the midpoint of its configured demo range, rounded down to whole rupees. Checkout saves the rate and weight together. Older receipts without a recorded price show that explicitly.
+
+The shared produce catalog in `frontend/src/crops.json` supplies crop names, icons, and demo ranges to the frontend and backend. Include it when deploying the API.
 
 ## How an order moves
 
 `ESCROW_HELD` → `PICKUP_SCHEDULED` → `DELIVERED` → `GRADED` → `PAYMENT_RELEASED`
 
-The backend refuses skipped or backward moves. A lot goes `OPEN` → `READY` (2000 kg reached) → `ORDERED`.
+The demo moves directly from `ESCROW_HELD` to `DELIVERED` when the assigned agent verifies the OTP. Pickup scheduling, grading and real payment release are reserved for later workflows. A lot goes `OPEN` → `READY` (2000 kg reached) → `ORDERED`.
 
 ## API
 
@@ -109,10 +119,17 @@ The backend refuses skipped or backward moves. A lot goes `OPEN` → `READY` (20
 |---|---|---|
 | GET | `/lots` | All lots with totals, status, suggested price, center coordinates and harvest date |
 | GET | `/price?crop=Tomato` | Fixed suggested range for a supported crop; no history or forecast |
-| POST | `/listings` | A farmer adds produce; it joins or creates a lot |
-| POST | `/orders` | A buyer orders a READY lot; returns the OTP |
-| POST | `/orders/{id}/confirm` | The agent confirms delivery with the OTP |
-| GET | `/orders/{id}` | Order status, OTP (demo only), and available lot summary |
+| GET | `/listings` | Signed-in farmer’s listings and their current lot statuses, newest first |
+| POST | `/listings` | A signed-in farmer adds produce; it joins or creates a lot |
+| POST | `/orders` | Signed-in buyer reserves a READY lot using `lotId` and `agentId` |
+| POST | `/orders/{id}/confirm` | The assigned agent confirms delivery with the OTP |
+| GET | `/orders/{id}` | Owner-only order status, lot details and pending delivery code |
+
+Farmer and buyer registration and role-specific sign-in use `POST /auth/register` and `POST /auth/login`. Use `GET /session` for the current account, `GET /agents` for the buyer's delivery-agent choices and `POST /auth/logout` to end the session. Auth, listing and order POST requests require the header `X-KisanPool-Request: 1`. The browser uses an HTTP-only session cookie with an eight-hour lifetime. Use HTTPS and set `KISANPOOL_SECURE_COOKIE=1` behind a TLS-terminating proxy. Use the same hostname for both local services.
+
+Five incorrect delivery codes lock the order for 15 minutes. Confirmation consumes the code. Legacy orders without an identified buyer remain private. The schema upgrade retains existing records and requires unique lot IDs in orders. Resolve any historical duplicate orders before upgrading.
+
+From `backend`, run `python -m unittest discover -v` for the HTTP workflow and pooling boundary tests. They create temporary databases. Set `KISANPOOL_DB` to choose a separate database for manual trials.
 
 ## Project structure
 
@@ -133,15 +150,13 @@ frontend/src/
 
 ## Known limitations
 
-- No login yet. A farmer's lot is remembered through the page navigation, and `GET /orders/{id}` returns the OTP so the buyer screen can show it. A real version would restrict it to the buyer.
-- Wrong OTP guesses are not limited yet.
 - Payments are simulated: there is no real money movement.
 - Only 8 villages are known, because the pooling distance needs their coordinates.
 - The newest messages are English only.
 - Pages update when you press Refresh, not live.
-- Lot coordinates are available for the pooled-lot map; individual farmer coordinates, delivery destinations and agent assignments are not exposed.
-- The frontend requests `POST /grade`, but no grading route exists yet. The interface does not show a fabricated grade.
-- Historical market prices, price forecasts, account/profile APIs and notifications are not implemented.
+- Lot coordinates are available for the pooled-lot map; individual farmer coordinates, delivery destinations are not exposed on the public map.
+- Photo grading is marked upcoming until the grading service is available.
+- Historical market prices, price forecasts, extended profiles and notifications are not implemented.
 
 ## Team
 

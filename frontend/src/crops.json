@@ -1,0 +1,10 @@
+{
+  "Tomato": { "emoji": "🍅", "range": [20, 24] },
+  "Onion": { "emoji": "🧅", "range": [18, 22] },
+  "Potato": { "emoji": "🥔", "range": [14, 18] },
+  "Banana": { "emoji": "🍌", "range": [24, 32] },
+  "Mango": { "emoji": "🥭", "range": [40, 60] },
+  "Orange": { "emoji": "🍊", "range": [30, 40] },
+  "Carrot": { "emoji": "🥕", "range": [18, 26] },
+  "Brinjal": { "emoji": "🍆", "range": [16, 24] }
+}

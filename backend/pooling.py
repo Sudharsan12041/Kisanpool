@@ -33,18 +33,20 @@ def lookup_coords(location):
     return VILLAGES.get(location.strip().lower(), VILLAGES[DEFAULT_LOCATION])
 
 
-def add_listing(conn, crop, quantity_kg, location, harvest_date):
+def add_listing(conn, crop, quantity_kg, location, harvest_date, account=None):
     lat, lng = lookup_coords(location)
     village = location.strip().title()
 
-    # 1. Create a farmer row. There is no login yet, so each submission
-    #    becomes a new "Farmer N". Real accounts would replace this.
-    n = conn.execute("SELECT COUNT(*) FROM farmers").fetchone()[0] + 1
-    farmer = conn.execute(
-        "INSERT INTO farmers (name, village, lat, lng) VALUES (?, ?, ?, ?)",
-        (f"Farmer {n}", village, lat, lng),
+    # Legacy seed entries have no account; signed-in farmers keep one contributor ID.
+    conn.execute(
+        "INSERT INTO farmers (name, village, lat, lng, account_id) VALUES (?, ?, ?, ?, ?) "
+        "ON CONFLICT(account_id) DO NOTHING",
+        (account["username"] if account else "Demo farmer", village, lat, lng, account["id"] if account else None),
     )
-    farmer_id = farmer.lastrowid
+    if account:
+        farmer_id = conn.execute("SELECT id FROM farmers WHERE account_id=?", (account["id"],)).fetchone()[0]
+    else:
+        farmer_id = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
 
     # 2. Look for an OPEN lot of the same crop that is close enough and
     #    has a harvest date within the window
@@ -73,9 +75,9 @@ def add_listing(conn, crop, quantity_kg, location, harvest_date):
 
     # 4. Attach the listing to the lot
     conn.execute(
-        "INSERT INTO listings (farmer_id, lot_id, crop, quantity_kg, harvest_date) "
-        "VALUES (?, ?, ?, ?, ?)",
-        (farmer_id, lot_id, crop, quantity_kg, harvest_date),
+        "INSERT INTO listings (farmer_id, lot_id, crop, quantity_kg, harvest_date, village) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (farmer_id, lot_id, crop, quantity_kg, harvest_date, village),
     )
 
     # 5. Re-count the lot's total and mark it READY once it reaches the truckload target

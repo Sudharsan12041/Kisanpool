@@ -1,5 +1,6 @@
+import catalog from "../crops.json";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Mic, Sprout } from "lucide-react";
 import { useLang } from "../useLang";
 import { createListing } from "../api";
@@ -12,7 +13,6 @@ const inputClass = "form-control";
 
 export default function FarmerAdd() {
   const { t } = useLang();
-  const navigate = useNavigate();
   const [form, setForm] = useState({
     crop: "Tomato",
     quantityKg: "",
@@ -66,9 +66,7 @@ export default function FarmerAdd() {
         <p className="eyebrow">LISTING ADDED</p>
         <h2>Your harvest is in the pool.</h2>
         <p className="success-copy">Your {form.quantityKg} kg of {form.crop} joined lot <strong>#{result.lotId}</strong>. The lot now has {result.totalKg.toLocaleString()} kg and is {result.status === "READY" ? "ready for buyers" : "still pooling"}.</p>
-        <button className="button button-primary button-large" onClick={() => navigate("/farmer/lots", { state: { lotId: result.lotId, myKg: Number(form.quantityKg) } })}>
-          View pooling overview <ArrowRight size={17} />
-        </button>
+        <Link className="button button-primary button-large" to="/farmer/listings">{t.myListings} <ArrowRight size={17} /></Link>
         <button className="text-button" onClick={() => setResult(null)}>Add another listing</button>
       </section>
     );
@@ -81,13 +79,14 @@ export default function FarmerAdd() {
         <span className="section-icon"><Sprout size={21} /></span>
         <p className="eyebrow">FARMER WORKSPACE</p>
         <h2>Bring your harvest to market.</h2>
+        <Link className="back-link" to="/farmer/listings">{t.myListings} <ArrowRight size={15} /></Link>
         <p>Share your produce details and we’ll match it with nearby farmers growing the same crop.</p>
       </div>
       <form className="form-panel" onSubmit={handleSubmit}>
         <div className="form-section-title"><span>01</span><div><strong>Produce details</strong><small>Tell us what you’re ready to harvest</small></div></div>
         <label className="field-label"><span>{t.crop}</span>
           <select name="crop" value={form.crop} onChange={handleChange} className={inputClass}>
-            <option>Tomato</option><option>Onion</option><option>Potato</option>
+            {Object.keys(catalog).map((name) => <option key={name}>{name}</option>)}
           </select>
         </label>
         <label className="field-label"><span>{t.quantityKg}</span>

@@ -1,3 +1,4 @@
+import catalog from "../crops.json";
 import { ArrowUpRight, MapPin, Sprout } from "lucide-react";
 
 export function PageHeading({ eyebrow, title, description, action }) {
@@ -28,15 +29,8 @@ export function StatusBadge({ status }) {
   return <span className={`status-badge status-${(status || "unknown").toLowerCase()}`}>{normalized}</span>;
 }
 
-const crops = {
-  Tomato: { emoji: "🍅", cls: "crop-tomato" },
-  Onion: { emoji: "🧅", cls: "crop-onion" },
-  Potato: { emoji: "🥔", cls: "crop-potato" },
-};
-
 export function CropArt({ crop, compact = false }) {
-  const art = crops[crop] || { emoji: "🌿", cls: "crop-default" };
-  return <div className={`crop-art ${art.cls} ${compact ? "crop-art-compact" : ""}`} aria-hidden="true"><span>{art.emoji}</span></div>;
+  return <div className={`crop-art crop-${crop?.toLowerCase()} ${compact ? "crop-art-compact" : ""}`} aria-hidden="true"><span>{catalog[crop]?.emoji || "🌿"}</span></div>;
 }
 
 export function EmptyState({ icon: Icon = Sprout, title, description, action }) {

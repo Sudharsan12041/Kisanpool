@@ -1,7 +1,6 @@
 // All backend calls go through this file.
-// The server address comes from the VITE_API_URL setting. When it is not set
-// (normal local development) we use the backend running on this computer.
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+// The same-origin proxy also works when a phone opens the frontend.
+const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 
 // Turn the server's error reply into one readable sentence.
 // FastAPI sends { detail: "text" } for our own errors, and
@@ -17,12 +16,13 @@ function errorMessage(data) {
 async function request(path, options = {}) {
   let response;
   try {
-    response = await fetch(`${API_URL}${path}`, options);
+    response = await fetch(`${API_URL}${path}`, { credentials: "include", ...options });
   } catch {
     // fetch itself failed: server not running, no internet, or blocked
     throw new Error("Cannot reach the server. Check your connection.");
   }
   const data = await response.json().catch(() => null);
+  if (response.status === 401 && !path.startsWith("/auth/")) window.location.reload();
   if (!response.ok) {
     throw new Error(errorMessage(data) || `Request failed (${response.status})`);
   }
@@ -33,7 +33,7 @@ async function request(path, options = {}) {
 function post(path, body) {
   return request(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-KisanPool-Request": "1" },
     body: JSON.stringify(body),
   });
 }
@@ -49,8 +49,8 @@ export async function createListing(data) {
   return post("/listings", { ...data, quantityKg: Number(data.quantityKg) });
 }
 
-export async function placeOrder(lotId) {
-  return post("/orders", { lotId });
+export async function placeOrder(lotId, agentId, expectedUnitPrice) {
+  return post("/orders", { lotId, agentId, expectedUnitPrice });
 }
 
 export async function confirmDelivery(orderId, otp) {
@@ -61,19 +61,13 @@ export async function getOrderStatus(orderId) {
   return request(`/orders/${encodeURIComponent(orderId)}`);
 }
 
-export async function gradePhoto(file) {
-  const body = new FormData();
-  body.append("photo", file);
-  try {
-    return await request("/grade", { method: "POST", body });
-  } catch (err) {
-    // The backend answers "Not Found" while the grading endpoint does not exist yet
-    if (err.message === "Not Found") {
-      throw new Error("The grading service is not available yet.");
-    }
-    throw err;
-  }
-}
+export const getMyDeliveries = () => request("/deliveries");
+export const getMyListings = () => request("/listings");
+export const getMyOrders = () => request("/orders");
+export const getSession = () => request("/session");
+export const signOut = () => post("/auth/logout", {});
+export const authenticate = (register, body) => post(register ? "/auth/register" : "/auth/login", body);
+export const getAgents = () => request("/agents");
 
 export async function getPriceRange(crop) {
   return request(`/price?crop=${encodeURIComponent(crop)}`);

@@ -1,4 +1,4 @@
-import { Bell, Globe2, Info, Languages, LockKeyhole, Settings2, UserRound } from "lucide-react";
+import { Bell, Info, Languages, Settings2, UserRound } from "lucide-react";
 import { useLang } from "../useLang";
 import { EmptyState, PageHeading } from "../components/ui";
 
@@ -24,17 +24,11 @@ export function ProfilePage() {
   const role = window.localStorage.getItem("kisanpool-role") || "farmer";
   return (
     <div className="page-stack">
-      <PageHeading eyebrow="YOUR ACCOUNT" title="Profile" description="Account details are managed here when sign-in is available." />
+      <PageHeading eyebrow="YOUR ACCOUNT" title="Profile" />
       <section className="panel profile-panel">
         <div className="profile-large-avatar"><UserRound size={28} /></div>
-        <div className="profile-details"><p className="eyebrow">CURRENT WORKSPACE</p><h3>{roleName[role] || "KisanPool member"}</h3><span className="profile-demo-badge">Demo session</span></div>
+        <div className="profile-details"><p className="eyebrow">CURRENT WORKSPACE</p><h3>{roleName[role]}</h3></div>
       </section>
-      <div className="profile-data-grid">
-        <div className="profile-data-card"><span><UserRound size={17} /></span><div><small>Name</small><strong>Not available</strong></div></div>
-        <div className="profile-data-card"><span><Globe2 size={17} /></span><div><small>Location</small><strong>Not available</strong></div></div>
-        <div className="profile-data-card"><span><LockKeyhole size={17} /></span><div><small>Contact & account</small><strong>Sign-in not configured</strong></div></div>
-      </div>
-      <div className="notice-card"><strong>Personal data is not connected</strong><span>The current app has role selection but no login, profile or account APIs. No personal details are stored or inferred.</span></div>
     </div>
   );
 }
