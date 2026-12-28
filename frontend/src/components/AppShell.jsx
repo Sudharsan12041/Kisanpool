@@ -29,7 +29,6 @@ const navigation = {
     { to: "/farmer/add", key: "addProduceNav", icon: PackagePlus },
     { to: "/map", key: "liveMap", icon: Map },
     { to: "/prices", key: "marketPrices", icon: WalletCards },
-    { to: "/quality", key: "qualityGrading", icon: Leaf },
   ],
   buyer: [
     { to: "/buyer", key: "marketplace", icon: ShoppingBasket },
@@ -50,7 +49,6 @@ const titles = {
   "/agent": "deliveryTasks",
   "/map": "liveMap",
   "/prices": "marketPrices",
-  "/quality": "qualityGrading",
   "/notifications": "notifications",
   "/profile": "profile",
   "/settings": "settings",

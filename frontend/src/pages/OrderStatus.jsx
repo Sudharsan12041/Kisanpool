@@ -11,10 +11,10 @@ const stages = [
   { status: "ESCROW_HELD", title: "Payment held", detail: "Payment hold is simulated in this demo.", icon: ShieldCheck },
   { status: "PICKUP_SCHEDULED", title: "Pickup scheduled", detail: "Pickup has been scheduled.", icon: Clock3 },
   { status: "DELIVERED", title: "Delivered", detail: "Buyer OTP verified by the delivery agent.", icon: Truck },
-  { status: "GRADED", title: "Quality graded", detail: "Quality grading is not connected.", icon: Check },
   { status: "PAYMENT_RELEASED", title: "Payment released", detail: "Farmers can see their simulated shares in My Listings after delivery.", icon: ShieldCheck },
 ];
 const statusIndex = Object.fromEntries(stages.map((stage, index) => [stage.status, index]));
+statusIndex.GRADED = statusIndex.DELIVERED; // Older orders already completed delivery.
 statusIndex.ORDER_PLACED = statusIndex.ORDER_CREATED;
 
 export default function OrderStatus() {

@@ -13,7 +13,6 @@ const OrderStatus = lazy(() => import("./pages/OrderStatus"));
 const AgentDelivery = lazy(() => import("./pages/AgentDelivery"));
 const ExploreMap = lazy(() => import("./pages/ExploreMap"));
 const MarketPrices = lazy(() => import("./pages/MarketPrices"));
-const QualityGrading = lazy(() => import("./pages/QualityGrading"));
 const PoolingDetails = lazy(() => import("./pages/PoolingDetails"));
 const NotificationsPage = lazy(() => import("./pages/AccountPages").then((pages) => ({ default: pages.NotificationsPage })));
 const ProfilePage = lazy(() => import("./pages/AccountPages").then((pages) => ({ default: pages.ProfilePage })));
@@ -30,7 +29,6 @@ export default function App() {
             <Route path="/farmer/listings" element={<MyListings />} />
             <Route path="/farmer/add" element={<FarmerAdd />} />
             <Route path="/farmer/lots" element={<FarmerLots />} />
-            <Route path="/quality" element={<QualityGrading />} />
           </Route>
           <Route element={<AppShell />}>
             <Route path="/map" element={<ExploreMap />} />

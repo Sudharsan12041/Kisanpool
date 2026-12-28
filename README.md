@@ -12,7 +12,7 @@ Middlemen exist because one small farmer cannot do three jobs: gather a truckloa
 |---|---|
 | Gather small lots into a truckload | **Pooling engine**: groups farmers with the same crop, within 15 km, with harvest dates within 3 days, into one 2000 kg lot |
 | Set the price | Suggested price range per crop (price model: in progress) |
-| Guarantee payment and quality | **Order flow with an OTP**: a buyer can only order a full lot, and delivery is confirmed with a code the buyer gives the agent (escrow is simulated, grading model: in progress) |
+| Verify delivery | **Order flow with an OTP**: a buyer can only order a full lot, and delivery is confirmed with a code the buyer gives the agent (escrow is simulated) |
 
 ## What works today
 
@@ -30,7 +30,6 @@ Middlemen exist because one small farmer cannot do three jobs: gather a truckloa
 
 | Part | Today | Planned |
 |---|---|---|
-| Quality grading | Not connected | Photo model and `POST /grade` endpoint |
 | Price suggestion | Fixed range per crop | Mandi price forecast model |
 | Escrow and payout | Simulated hold and per-listing payout after confirmed delivery | Real escrow and transfers |
 | Accounts and notifications | Buyer and agent sign-in | Notification events and extended profiles |
@@ -82,9 +81,9 @@ For a hosted build, run `npm ci` and `npm run build` from `frontend`. Serve `dis
 
 ### Hosted HTTPS demo
 
-Use the Render Blueprint in `render.yaml` to deploy the Docker image from this repository. Review the paid service and persistent disk before creating them. The service serves the web app and API from one HTTPS address. SQLite lives under `/var/data`.
+Deploy the repository with the Render Blueprint on a Hobby workspace using the Free web instance. The blueprint requests no paid disk. Set `KISANPOOL_DEMO_AGENT_PASSWORD` to a private demo password of 12–128 characters. Sign in as `delivery_agent` for OTP confirmation.
 
-For a fresh hosted demo, open the service shell and run `python seed_demo.py` once, then `python accounts.py delivery_agent`. Seeding resets demo transactions. Routine deploys and restarts use the existing database without seeding. To verify persistence, record a delivered order and its farmer payout, restart the service and reopen both views.
+The free host uses temporary SQLite storage. After idle shutdown, restart or redeploy, demo registrations, orders and payouts can disappear. On an empty filesystem the app restores the starter lots and the delivery agent. Use a local database for records you want to keep.
 
 ### Local demo reset
 
@@ -107,7 +106,7 @@ For the seeded walkthrough, use a disposable database and run the demo reset. Re
 | 1 | Buyer | Open **Buyer** | Onion lot "Ready to order". Tomato lot "Needs 300 kg more" with a disabled button |
 | 2 | Farmer | Open **Farmer**: Tomato, 300 kg, Peelamedu, harvest date printed by the seed script, Submit | "Your produce joined lot #1!" and "It is full and ready for buyers" |
 | 3 | Buyer | Select the delivery agent, then **Order Lot** on Tomato | Order page with a 4-digit OTP |
-| 4 | Agent | Sign in to the assigned agent account, enter the order number and OTP, **Verify OTP & confirm delivery** | "Delivery verified"; quality grading remains unavailable |
+| 4 | Agent | Sign in to the assigned agent account, enter the order number and OTP, **Verify OTP & confirm delivery** | "Delivery verified" |
 | 5 | Buyer | **Refresh status** on the order page | OTP hidden and "Delivered" highlighted |
 | 6 | Farmer | Open **My Listings** and refresh | The 300 kg tomato listing shows a simulated ₹6,600 payout at the saved ₹22/kg rate. Each farmer sees their own contributions and total. |
 
@@ -117,9 +116,9 @@ The shared produce catalog in `frontend/src/crops.json` supplies crop names, ico
 
 ## How an order moves
 
-`ESCROW_HELD` → `PICKUP_SCHEDULED` → `DELIVERED` → `GRADED` → `PAYMENT_RELEASED`
+`ESCROW_HELD` → `PICKUP_SCHEDULED` → `DELIVERED`
 
-The demo moves directly from `ESCROW_HELD` to `DELIVERED` when the assigned agent verifies the OTP. Pickup scheduling, grading and real payment release are reserved for later workflows. A lot goes `OPEN` → `READY` (2000 kg reached) → `ORDERED`.
+The demo moves directly from `ESCROW_HELD` to `DELIVERED` when the assigned agent verifies the OTP. Pickup scheduling and real payment release are reserved for later workflows. A lot goes `OPEN` → `READY` (2000 kg reached) → `ORDERED`.
 
 ## API
 
@@ -151,7 +150,7 @@ backend/
   seed_demo.py     reset and load demo data
 frontend/src/
   api.js           every call to the backend
-  pages/           role dashboards, map, prices, grading and account screens
+  pages/           role dashboards, map, prices and account screens
   components/      shared app shell, UI components and interactive map
   i18n.js          English, Hindi and Tamil labels
 ```
@@ -163,7 +162,6 @@ frontend/src/
 - The newest messages are English only.
 - Pages update when you press Refresh, not live.
 - Lot coordinates are available for the pooled-lot map; individual farmer coordinates, delivery destinations are not exposed on the public map.
-- Photo grading is marked upcoming until the grading service is available.
 - Historical market prices, price forecasts, extended profiles and notifications are not implemented.
 
 ## Team

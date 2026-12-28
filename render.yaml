@@ -2,14 +2,13 @@ services:
   - type: web
     name: kisanpool-demo
     runtime: docker
-    plan: starter
+    plan: free
+    dockerCommand: python start_demo.py
     healthCheckPath: /api/session
-    disk:
-      name: kisanpool-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: KISANPOOL_DB
-        value: /var/data/kisanpool-demo.db
+        value: /tmp/kisanpool-demo.db
+      - key: KISANPOOL_DEMO_AGENT_PASSWORD
+        sync: false
       - key: KISANPOOL_SECURE_COOKIE
         value: "1"

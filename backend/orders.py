@@ -4,13 +4,10 @@ import time
 from fastapi import HTTPException
 from pricing import PRICE_RANGES, sale_price
 
-# Which status may follow which. Grading (Member 3) and escrow release
-# (Member 4) will use this same table in later steps.
 ALLOWED_NEXT = {
     "ESCROW_HELD": ["PICKUP_SCHEDULED", "DELIVERED"],
     "PICKUP_SCHEDULED": ["DELIVERED"],
-    "DELIVERED": ["GRADED"],
-    "GRADED": ["PAYMENT_RELEASED"],
+    "DELIVERED": [],
     "PAYMENT_RELEASED": [],
 }
 
