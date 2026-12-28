@@ -5,7 +5,7 @@ import { authenticate, getSession, signOut } from "../api";
 import { ErrorState, LoadingState } from "./ui";
 
 export default function AccountGate({ role, children }) {
-  const { t } = useLang();
+  const { t, errorText } = useLang();
   const [account, setAccount] = useState(undefined);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -50,7 +50,7 @@ export default function AccountGate({ role, children }) {
         } catch (err) { setError(err.message); }
       }}>{t.signOut}</button>
     </div>
-    {error && <p role="alert">{error}</p>}{children}
+    {error && <p role="alert">{errorText(error)}</p>}{children}
   </>;
   const label = { farmer: t.farmer, buyer: t.buyer, agent: t.deliveryAgent }[role];
   return <form className="panel account-form" onSubmit={submit}>
@@ -59,7 +59,7 @@ export default function AccountGate({ role, children }) {
     <label className="field-label">{t.username}<input className="form-control" name="username" autoComplete="username" pattern="[A-Za-z0-9_.\-]{3,40}" title={t.usernameHint} required /></label>
     <label className="field-label">{t.password}<input className="form-control" name="password" type="password" autoComplete={register ? "new-password" : "current-password"} minLength={12} maxLength={128} required /></label>
     {register && <small>{t.passwordHint}</small>}
-    {error && <p className="inline-error" role="alert">{error}</p>}
+    {error && <p className="inline-error" role="alert">{errorText(error)}</p>}
     <button className="button button-primary" disabled={busy}>{register ? t.createAccount : t.signIn}</button>
     {role !== "agent" && <button type="button" className="button button-secondary" onClick={() => { setRegister(!register); setError(""); }}>{register ? t.existingAccount : t.createAccount}</button>}
     <Link className="back-link" to="/">{t.chooseRole}</Link>

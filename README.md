@@ -54,6 +54,8 @@ python -m uvicorn main:app --reload
 
 The API runs at http://localhost:8000. Its interactive test page is at http://localhost:8000/docs.
 
+If Windows reports `WinError 10013` while running `python main.py`, check whether port 8000 is already used. In PowerShell run `Get-NetTCPConnection -LocalPort 8000 -State Listen`. Stop the listed process if it is an older KisanPool server. If Windows has reserved that port, choose an available port in the command, for example `python -m uvicorn main:app --host 127.0.0.1 --port 8001 --reload`, and set the frontend proxy target in `frontend/vite.config.js` to that same port.
+
 If PowerShell blocks the activation script, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` first.
 
 Next time, only activate the environment and run the last command:
@@ -78,7 +80,13 @@ Vite forwards `/api` requests to the backend on port 8000. For a phone rehearsal
 
 For a hosted build, run `npm ci` and `npm run build` from `frontend`. Serve `dist` with a fallback to `index.html` for app routes. Forward `/api/*` to FastAPI with the `/api` prefix removed before that fallback. For separate frontend and API origins on the same site, set `VITE_API_URL` before building and set `KISANPOOL_FRONTEND_ORIGINS` on the API to the exact frontend origin. Multiple origins are comma-separated. Keep the SQLite database on persistent storage.
 
-### Reset the demo data
+### Hosted HTTPS demo
+
+Use the Render Blueprint in `render.yaml` to deploy the Docker image from this repository. Review the paid service and persistent disk before creating them. The service serves the web app and API from one HTTPS address. SQLite lives under `/var/data`.
+
+For a fresh hosted demo, open the service shell and run `python seed_demo.py` once, then `python accounts.py delivery_agent`. Seeding resets demo transactions. Routine deploys and restarts use the existing database without seeding. To verify persistence, record a delivered order and its farmer payout, restart the service and reopen both views.
+
+### Local demo reset
 
 ```powershell
 cd backend

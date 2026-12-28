@@ -1,3 +1,4 @@
+import { useLang } from "../useLang";
 import catalog from "../crops.json";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -6,6 +7,7 @@ import { getLots } from "../api";
 import { EmptyState, ErrorState, LoadingState, PageHeading, StatCard, StatusBadge } from "../components/ui";
 
 export default function FarmerLots() {
+  const { phrase } = useLang();
   const [lots, setLots] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -54,7 +56,7 @@ export default function FarmerLots() {
       <section className="panel">
         <div className="panel-heading">
           <div><p className="eyebrow">POOLING ACTIVITY</p><h3>Lots across the network</h3></div>
-          <button className="button button-quiet" onClick={reloadLots}><RefreshCw size={15} /> Refresh</button>
+          <button className="button button-quiet" onClick={reloadLots}><RefreshCw size={15} /> {phrase("Refresh")}</button>
         </div>
         {activeLots.length ? (
           <div className="data-list">
@@ -63,7 +65,7 @@ export default function FarmerLots() {
               return (
                 <Link to={`/lot/${lot.id}`} className="data-list-row" key={lot.id}>
                   <span className="list-crop-icon">{catalog[lot.crop]?.emoji || "🌿"}</span>
-                  <span className="list-main"><strong>{lot.crop} · {lot.village}</strong><small>Lot #{lot.id} · {lot.farmers} contributing farmers</small></span>
+                  <span className="list-main"><strong>{phrase(lot.crop)} · {lot.village}</strong><small>{phrase("Lot")} #{lot.id} · {lot.farmers} contributing farmers</small></span>
                   <span className="list-progress"><span className="progress-track"><span className="progress-fill" style={{ width: `${progress}%` }} /></span><small>{lot.totalKg.toLocaleString()} / {lot.thresholdKg.toLocaleString()} kg</small></span>
                   <StatusBadge status={lot.status} />
                   <ArrowRight className="list-arrow" size={17} />

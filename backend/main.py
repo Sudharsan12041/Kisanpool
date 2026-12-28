@@ -4,6 +4,7 @@ import os
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
+from starlette._utils import get_route_path
 from accounts import router, require_role
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
@@ -21,11 +22,12 @@ app.include_router(router)
 
 @app.middleware("http")
 async def protect_session(request: Request, call_next):
-    if request.method == "POST" and request.url.path.startswith(("/auth/", "/orders", "/listings")):
+    path = get_route_path(request.scope)
+    if request.method == "POST" and path.startswith(("/auth/", "/orders", "/listings")):
         if request.headers.get("X-KisanPool-Request") != "1":
             return JSONResponse({"detail": "Missing app request header."}, status_code=403)
     response = await call_next(request)
-    if request.url.path.startswith(("/auth/", "/orders", "/session", "/agents", "/deliveries", "/listings")):
+    if path.startswith(("/auth/", "/orders", "/session", "/agents", "/deliveries", "/listings")):
         response.headers["Cache-Control"] = "no-store"
     return response
 

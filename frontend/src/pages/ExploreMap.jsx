@@ -1,3 +1,4 @@
+import { useLang } from "../useLang";
 import catalog from "../crops.json";
 import { useEffect, useMemo, useState } from "react";
 import { MapPin, Search } from "lucide-react";
@@ -6,6 +7,7 @@ import { getLots } from "../api";
 import { EmptyState, ErrorState, LoadingState, PageHeading, StatusBadge } from "../components/ui";
 
 export default function ExploreMap() {
+  const { phrase } = useLang();
   const [lots, setLots] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -50,19 +52,19 @@ export default function ExploreMap() {
             <div className="map-lot-list">
               {filteredLots.map((lot) => <button key={lot.id} className={`map-lot-item ${selectedLot === lot.id ? "selected" : ""}`} onClick={() => setSelectedLot(lot.id)}>
                 <span className="map-list-emoji">{catalog[lot.crop]?.emoji || "🌿"}</span>
-                <span className="map-list-copy"><strong>{lot.crop}</strong><small><MapPin size={12} />{lot.village} · {Number(lot.totalKg).toLocaleString()} kg</small></span>
+                <span className="map-list-copy"><strong>{phrase(lot.crop)}</strong><small><MapPin size={12} />{lot.village} · {Number(lot.totalKg).toLocaleString()} kg</small></span>
                 <StatusBadge status={lot.status} />
               </button>)}
               {!filteredLots.length && <p className="map-list-empty">No lots match this search or filter.</p>}
             </div>
-            <div className="map-legend"><span><i className="legend-dot legend-green" />Ready to order</span><span><i className="legend-dot legend-lime" />Pooling</span></div>
+            <div className="map-legend"><span><i className="legend-dot legend-green" />{phrase("Ready to order")}</span><span><i className="legend-dot legend-lime" />{phrase("Pooling")}</span></div>
           </aside>
           {filteredLots.length ? <PoolingMap lots={filteredLots} selectedLot={selectedLot} onSelectLot={setSelectedLot} /> : <div className="map-no-results"><EmptyState title="No locations match" description="Change your search or choose a different status filter." /></div>}
         </section>
       ) : (
-        <div className="panel"><EmptyState icon={MapPin} title="No mapped locations available" description="The backend has no lot coordinates to display yet. Coordinates will appear here when the /lots response includes valid latitude and longitude values." /></div>
+        <div className="panel"><EmptyState icon={MapPin} title="No mapped locations available" description="Lots appear here when they have a mapped location." /></div>
       )}
-      <p className="map-attribution-note">Map tiles © OpenStreetMap contributors. Farmer-level locations and delivery destinations are not exposed by the current API.</p>
+      <p className="map-attribution-note">Map tiles © OpenStreetMap contributors. Pins show pooled lot locations.</p>
     </div>
   );
 }

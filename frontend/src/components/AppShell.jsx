@@ -44,16 +44,16 @@ const navigation = {
 };
 
 const titles = {
-  "/farmer/lots": "Farmer overview",
-  "/farmer/add": "Add produce",
-  "/buyer": "Explore marketplace",
-  "/agent": "Delivery workspace",
-  "/map": "Live pooling map",
-  "/prices": "Market prices",
-  "/quality": "Quality grading",
-  "/notifications": "Notifications",
-  "/profile": "Profile",
-  "/settings": "Settings",
+  "/farmer/lots": "overview",
+  "/farmer/add": "addProduceNav",
+  "/buyer": "marketplace",
+  "/agent": "deliveryTasks",
+  "/map": "liveMap",
+  "/prices": "marketPrices",
+  "/quality": "qualityGrading",
+  "/notifications": "notifications",
+  "/profile": "profile",
+  "/settings": "settings",
 };
 
 export default function AppShell({ role: suppliedRole }) {
@@ -67,11 +67,11 @@ export default function AppShell({ role: suppliedRole }) {
     if (suppliedRole) window.localStorage.setItem("kisanpool-role", suppliedRole);
   }, [suppliedRole]);
   const title =
-    location.pathname.startsWith("/order/") ? "Order tracking" :
-      location.pathname.startsWith("/lot/") ? "Pooling lot details" :
+    location.pathname.startsWith("/order/") ? t.myOrders :
+      location.pathname.startsWith("/lot/") ? t.myLots :
         location.pathname === "/farmer/listings" ? t.myListings :
         location.pathname === "/deliveries" ? t.myDeliveries :
-          location.pathname === "/orders" ? t.myOrders : titles[location.pathname] || "KisanPool";
+          location.pathname === "/orders" ? t.myOrders : t[titles[location.pathname]] || "KisanPool";
   const roleLabel = role === "agent" ? t.deliveryAgent : role === "buyer" ? t.buyer : t.farmer;
 
   function closeMobile() {
@@ -118,7 +118,7 @@ export default function AppShell({ role: suppliedRole }) {
           </NavLink>
           <Link to="/" className="sidebar-role" aria-label="Switch workspace" title="Switch workspace">
             <span className="role-avatar"><Leaf size={16} /></span>
-            <span className="role-copy"><strong>{roleLabel}</strong><small>Switch workspace</small></span>
+            <span className="role-copy"><strong>{roleLabel}</strong><small>{t.chooseRole}</small></span>
             <ArrowLeftRight size={16} />
           </Link>
         </div>
@@ -149,7 +149,7 @@ export default function AppShell({ role: suppliedRole }) {
             <Link to="/notifications" className="icon-button notification-button" aria-label="Notifications"><Bell size={19} /></Link>
             <Link to="/profile" className="topbar-profile">
               <span className="profile-avatar">{roleLabel.charAt(0)}</span>
-              <span className="profile-label"><strong>{roleLabel}</strong><small>Workspace</small></span>
+              <span className="profile-label"><strong>{roleLabel}</strong></span>
               <ChevronDown size={15} />
             </Link>
             <Link to="/" className="help-button" aria-label="Switch role"><ArrowLeftRight size={18} /></Link>
@@ -158,7 +158,7 @@ export default function AppShell({ role: suppliedRole }) {
         <main className="page-content"><AccountGate key={role} role={role}><Outlet /></AccountGate></main>
         <footer className="app-footer">
           <span>© 2026 KisanPool</span>
-          <span>Built for a fairer harvest <Leaf size={13} /></span>
+
         </footer>
       </div>
     </div>

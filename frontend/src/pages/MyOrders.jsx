@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, LoadingState, PageHeading, StatusBadge } from "
 import { useLang } from "../useLang";
 
 export default function MyOrders({ deliveries = false }) {
-  const { t } = useLang();
+  const { t, phrase } = useLang();
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
@@ -27,15 +27,15 @@ export default function MyOrders({ deliveries = false }) {
   }
 
   if (error) return <ErrorState message={error} onRetry={reload} />;
-  if (!orders) return <LoadingState label={deliveries ? "Loading your deliveries…" : "Loading your orders…"} />;
+  if (!orders) return <LoadingState label={deliveries ? phrase("Loading your deliveries…") : phrase("Loading your orders…")} />;
 
   return <div className="page-stack">
-    <PageHeading title={deliveries ? t.myDeliveries : t.myOrders} action={<button className="button button-secondary" onClick={reload}><RefreshCw size={16} /> Refresh</button>} />
+    <PageHeading title={deliveries ? t.myDeliveries : t.myOrders} action={<button className="button button-secondary" onClick={reload}><RefreshCw size={16} /> {phrase("Refresh")}</button>} />
     <section className="panel">
       {orders.length ? <div className="data-list">
         {orders.map((order) => {
           const content = <>
-            <span className="list-main"><strong>Order #{order.orderId}</strong><small>{order.crop} · {order.village}</small></span>
+            <span className="list-main"><strong>{phrase("Order")} #{order.orderId}</strong><small>{phrase(order.crop)} · {order.village}</small></span>
             <StatusBadge status={order.status} />
           </>;
           if (deliveries && order.status === "DELIVERED") {
@@ -43,10 +43,10 @@ export default function MyOrders({ deliveries = false }) {
           }
           const path = deliveries ? `/agent?order=${order.orderId}` : `/order/${order.orderId}`;
           return <Link className="data-list-row" key={order.orderId} to={path}>
-            {content}{deliveries && <span>Confirm delivery</span>}<ArrowRight className="list-arrow" size={17} />
+            {content}{deliveries && <span>{phrase("Confirm delivery")}</span>}<ArrowRight className="list-arrow" size={17} />
           </Link>;
         })}
-      </div> : <EmptyState icon={ClipboardList} title={deliveries ? "No assigned deliveries yet" : "No orders yet"} description={deliveries ? "Orders appear here when a buyer selects you for delivery." : "Once you order a lot, you can track its delivery here."}
+      </div> : <EmptyState icon={ClipboardList} title={deliveries ? phrase("No assigned deliveries yet") : phrase("No orders yet")} description={deliveries ? phrase("Orders appear here when a buyer selects you for delivery.") : phrase("Once you order a lot, you can track its delivery here.")}
         action={!deliveries && <Link className="button button-primary" to="/buyer">{t.marketplace}</Link>} />}
     </section>
   </div>;

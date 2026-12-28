@@ -1,3 +1,4 @@
+import { useLang } from "../useLang";
 import catalog from "../crops.json";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -8,6 +9,7 @@ import { ErrorState, LoadingState, PageHeading } from "../components/ui";
 const crops = Object.keys(catalog);
 
 export default function MarketPrices() {
+  const { phrase } = useLang();
   const [prices, setPrices] = useState([]);
   const [lots, setLots] = useState([]);
   const [locations, setLocations] = useState([]);
@@ -42,8 +44,8 @@ export default function MarketPrices() {
   const chartData = visibleCrops.map((price) => ({ crop: price.crop, Minimum: price.min, Maximum: price.max }));
   return (
     <div className="page-stack">
-      <PageHeading eyebrow="PRICE TRANSPARENCY" title="Know your crop’s suggested range." description="Platform-configured price suggestions help buyers and farmers start with a clearer conversation." action={<label className="filter-select location-filter"><MapPin size={15} /><select value={selectedLocation} onChange={(event) => setSelectedLocation(event.target.value)} aria-label="Filter by location"><option value="all">All locations</option>{locations.map((location) => <option key={location}>{location}</option>)}</select></label>} />
-      <div className="notice-card notice-blue"><Info size={18} /><div><strong>Suggested ranges, not live market data</strong><span>These fixed ranges come from the backend’s current configuration. Live mandi prices, historical trends and forecasts are not connected.</span></div></div>
+      <PageHeading eyebrow="PRICE TRANSPARENCY" title="Know your crop’s suggested range." description="Platform-configured price suggestions help buyers and farmers start with a clearer conversation." action={<label className="filter-select location-filter"><MapPin size={15} /><select value={selectedLocation} onChange={(event) => setSelectedLocation(event.target.value)} aria-label="Filter by location"><option value="all">{phrase("All locations")}</option>{locations.map((location) => <option key={location}>{location}</option>)}</select></label>} />
+      <div className="notice-card notice-blue"><Info size={18} /><div><strong>Suggested ranges, not live market data</strong><span>Use these demo ranges to compare crops. Check the lot’s sale price before ordering.</span></div></div>
       <div className="analytics-grid">
         <section className="panel chart-panel">
           <div className="panel-heading"><div><p className="eyebrow">CURRENT CONFIGURATION</p><h3>Suggested range by crop</h3></div><span className="chart-legend"><i className="legend-min" />Min <i className="legend-max" />Max</span></div>

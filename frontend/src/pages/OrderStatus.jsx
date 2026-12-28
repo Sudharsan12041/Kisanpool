@@ -1,3 +1,4 @@
+import { useLang } from "../useLang";
 import catalog from "../crops.json";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -17,6 +18,7 @@ const statusIndex = Object.fromEntries(stages.map((stage, index) => [stage.statu
 statusIndex.ORDER_PLACED = statusIndex.ORDER_CREATED;
 
 export default function OrderStatus() {
+  const { t, phrase } = useLang();
   const { orderId } = useParams();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -37,32 +39,32 @@ export default function OrderStatus() {
     setRefreshKey((key) => key + 1);
   }
 
-  if (loading) return <LoadingState label="Refreshing order status…" />;
+  if (loading) return <LoadingState label={phrase("Refreshing order status…")} />;
   if (error) return <ErrorState message={error} onRetry={refreshStatus} />;
 
   const currentIndex = statusIndex[order.status] ?? -1;
   const delivered = currentIndex >= statusIndex.DELIVERED;
   return (
     <div className="page-stack">
-      <PageHeading eyebrow={`ORDER #${order.orderId}`} title="Your order, at a glance." description={`Tracking the pooled produce in lot #${order.lotId}.`} action={<StatusBadge status={order.status} />} />
+      <PageHeading eyebrow={`${t.orderNumber} #${order.orderId}`} title={phrase("Your order, at a glance.")} description={`${phrase("Lot")} #${order.lotId}`} action={<StatusBadge status={order.status} />} />
       <div className="order-detail-grid">
         <section className="panel order-summary-panel">
-          <div className="panel-heading"><div><p className="eyebrow">ORDER SUMMARY</p><h3>{order.crop || "Produce order"}</h3></div><span className="order-crop-emoji">{catalog[order.crop]?.emoji || "🌿"}</span></div>
+          <div className="panel-heading"><div><p className="eyebrow">{phrase("ORDER SUMMARY")}</p><h3>{order.crop || "Produce order"}</h3></div><span className="order-crop-emoji">{catalog[order.crop]?.emoji || "🌿"}</span></div>
           <div className="order-facts">
-            <div><small>Quantity</small><strong>{order.quantityKg?.toLocaleString?.() ?? order.quantityKg} kg</strong></div>
-            <div><small>Agreed sale price</small><strong>{order.unitPrice != null ? `₹${order.unitPrice} / kg` : "Price was not recorded"}</strong></div>
-            {order.totalPrice != null && <div><small>Demo order total</small><strong>₹{order.totalPrice.toLocaleString("en-IN")}</strong></div>}
-            <div><small>Harvest date</small><strong>{order.harvestDate || "Not provided"}</strong></div>
-            <div><small>Pickup location</small><strong><MapPin size={14} />{order.village || "Not provided"}</strong></div>
+            <div><small>{phrase("Quantity")}</small><strong>{order.quantityKg?.toLocaleString?.() ?? order.quantityKg} kg</strong></div>
+            <div><small>{phrase("Agreed sale price")}</small><strong>{order.unitPrice != null ? `₹${order.unitPrice} / kg` : phrase("Price was not recorded")}</strong></div>
+            {order.totalPrice != null && <div><small>{phrase("Demo order total")}</small><strong>₹{order.totalPrice.toLocaleString("en-IN")}</strong></div>}
+            <div><small>{phrase("Harvest date")}</small><strong>{order.harvestDate || "Not provided"}</strong></div>
+            <div><small>{phrase("Pickup location")}</small><strong><MapPin size={14} />{order.village || "Not provided"}</strong></div>
           </div>
           {!delivered && (
-            <div className="otp-card"><span className="otp-shield"><ShieldCheck size={19} /></span><div><small>Share this OTP with your assigned agent</small><strong>{order.otp}</strong><span>Only provide this code when your produce arrives.</span></div></div>
+            <div className="otp-card"><span className="otp-shield"><ShieldCheck size={19} /></span><div><small>{phrase("Share this OTP with your assigned agent")}</small><strong>{order.otp}</strong><span>{phrase("Only provide this code when your produce arrives.")}</span></div></div>
           )}
-          {delivered && <div className="delivered-note"><Check size={17} /> Delivery verified. The OTP is hidden after delivery.</div>}
-          <div className="order-help-links"><Link to="/orders">My orders <ArrowRight size={15} /></Link><button onClick={refreshStatus}><RefreshCw size={14} /> Refresh status</button></div>
+          {delivered && <div className="delivered-note"><Check size={17} /> {phrase("Delivery verified. The OTP is hidden after delivery.")}</div>}
+          <div className="order-help-links"><Link to="/orders">{phrase("My orders")} <ArrowRight size={15} /></Link><button onClick={refreshStatus}><RefreshCw size={14} /> {phrase("Refresh status")}</button></div>
         </section>
         <section className="panel timeline-panel">
-          <div className="panel-heading"><div><p className="eyebrow">ORDER JOURNEY</p><h3>Delivery progress</h3></div></div>
+          <div className="panel-heading"><div><p className="eyebrow">{phrase("ORDER JOURNEY")}</p><h3>{phrase("Delivery progress")}</h3></div></div>
           <ol className="order-timeline">
             {stages.map((stage, index) => {
               if (stage.status === "PICKUP_SCHEDULED" && order.status !== stage.status) return null;
@@ -72,15 +74,14 @@ export default function OrderStatus() {
               const Icon = stage.icon;
               return <li key={stage.status} className={`order-timeline-item ${isDone ? "done" : ""} ${isCurrent ? "current" : ""}`}>
                 <span className="timeline-icon">{isDone ? <Check size={16} /> : <Icon size={16} />}</span>
-                <span className="timeline-copy"><strong>{stage.title}</strong><small>{stage.detail}</small></span>
-                {isCurrent && <span className="timeline-now">CURRENT</span>}
+                <span className="timeline-copy"><strong>{phrase(stage.title)}</strong><small>{phrase(stage.detail)}</small></span>
+                {isCurrent && <span className="timeline-now">{phrase("CURRENT")}</span>}
               </li>;
             })}
           </ol>
-          <p className="timeline-disclaimer">Delivery confirmation makes each farmer’s simulated share available in My Listings when the sale price was recorded.</p>
+          <p className="timeline-disclaimer">{phrase("Delivery confirmation makes each farmer’s simulated share available in My Listings when the sale price was recorded.")}</p>
         </section>
       </div>
-      <div className="notice-card"><strong>Order participant details</strong><span>Buyer and farmer identities, destination addresses, grading results and payout records are not exposed by the current backend API.</span></div>
     </div>
   );
 }

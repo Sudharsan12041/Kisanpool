@@ -1,3 +1,4 @@
+import { useLang } from "../useLang";
 import catalog from "../crops.json";
 import { ArrowUpRight, MapPin, Sprout } from "lucide-react";
 
@@ -25,8 +26,9 @@ export function StatCard({ label, value, note, icon: Icon = Sprout, tone = "gree
 }
 
 export function StatusBadge({ status }) {
+  const { phrase } = useLang();
   const normalized = (status || "UNKNOWN").toLowerCase().replaceAll("_", " ");
-  return <span className={`status-badge status-${(status || "unknown").toLowerCase()}`}>{normalized}</span>;
+  return <span className={`status-badge status-${(status || "unknown").toLowerCase()}`}>{phrase(normalized === "escrow held" ? "Payment held" : normalized.charAt(0).toUpperCase() + normalized.slice(1))}</span>;
 }
 
 export function CropArt({ crop, compact = false }) {
@@ -49,10 +51,11 @@ export function LoadingState({ label = "Loading your data…" }) {
 }
 
 export function ErrorState({ message, onRetry }) {
+  const { phrase, errorText } = useLang();
   return (
     <div className="error-state" role="alert">
-      <div><strong>We couldn’t load this data</strong><p>{message}</p></div>
-      {onRetry && <button className="button button-secondary" onClick={onRetry}>Try again <ArrowUpRight size={15} /></button>}
+      <div><strong>{phrase("We couldn’t load this data")}</strong><p>{errorText(message)}</p></div>
+      {onRetry && <button className="button button-secondary" onClick={onRetry}>{phrase("Try again")} <ArrowUpRight size={15} /></button>}
     </div>
   );
 }

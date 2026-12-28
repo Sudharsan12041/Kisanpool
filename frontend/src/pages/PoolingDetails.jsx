@@ -1,3 +1,4 @@
+import { useLang } from "../useLang";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, CalendarDays, MapPin, UsersRound } from "lucide-react";
@@ -12,6 +13,7 @@ const stages = [
 ];
 
 export default function PoolingDetails() {
+  const { phrase } = useLang();
   const { lotId } = useParams();
   const [lot, setLot] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -42,16 +44,16 @@ export default function PoolingDetails() {
   return (
     <div className="page-stack">
       <Link to={returnPath} className="back-link"><ArrowLeft size={16} /> Back to pooling overview</Link>
-      <PageHeading eyebrow={`POOLING LOT #${lot.id}`} title={`${lot.crop} harvest pool`} description="A single view of the produce gathered into this nearby lot." action={<StatusBadge status={lot.status} />} />
+      <PageHeading eyebrow={`POOLING LOT #${lot.id}`} title={`${phrase(lot.crop)} harvest pool`} description="A single view of the produce gathered into this nearby lot." action={<StatusBadge status={lot.status} />} />
       <div className="lot-detail-grid">
         <section className="panel lot-detail-main">
-          <div className="detail-crop-header"><CropArt crop={lot.crop} /><div><p className="eyebrow">CURRENT QUANTITY</p><h3>{Number(lot.totalKg).toLocaleString()} <small>kg</small></h3><span>of {Number(lot.thresholdKg).toLocaleString()} kg needed</span></div></div>
-          <div className="detail-progress"><div className="progress-label"><span>Pooling progress</span><strong>{Math.round(progress)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div><p>{Math.max(0, lot.thresholdKg - lot.totalKg).toLocaleString()} kg remaining to complete the pool</p></div>
+          <div className="detail-crop-header"><CropArt crop={phrase(lot.crop)} /><div><p className="eyebrow">CURRENT QUANTITY</p><h3>{Number(lot.totalKg).toLocaleString()} <small>kg</small></h3><span>of {Number(lot.thresholdKg).toLocaleString()} kg needed</span></div></div>
+          <div className="detail-progress"><div className="progress-label"><span>{phrase("Pooling progress")}</span><strong>{Math.round(progress)}%</strong></div><div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div><p>{Math.max(0, lot.thresholdKg - lot.totalKg).toLocaleString()} kg remaining to complete the pool</p></div>
           <div className="detail-facts">
             <div><UsersRound size={17} /><span><small>Contributors</small><strong>{lot.farmers} farmers</strong></span></div>
             <div><MapPin size={17} /><span><small>Pooling location</small><strong>{lot.village}</strong></span></div>
-            <div><CalendarDays size={17} /><span><small>Harvest date</small><strong>{lot.harvestDate || "Not provided"}</strong></span></div>
-            <div><span className="rupee-icon">₹</span><span><small>Suggested price</small><strong>₹{lot.priceMin}–{lot.priceMax} / kg</strong></span></div>
+            <div><CalendarDays size={17} /><span><small>{phrase("Harvest date")}</small><strong>{lot.harvestDate || "Not provided"}</strong></span></div>
+            <div><span className="rupee-icon">₹</span><span><small>{phrase("Suggested price")}</small><strong>₹{lot.priceMin}–{lot.priceMax} / kg</strong></span></div>
           </div>
           <div className="lot-timeline">
             {stages.map((stage, index) => {
@@ -60,7 +62,6 @@ export default function PoolingDetails() {
               return <div key={stage.status} className={`lot-timeline-step ${isDone ? "done" : ""} ${isCurrent ? "current" : ""}`}><span className="timeline-node">{isDone ? "✓" : index + 1}</span><span>{stage.label}</span></div>;
             })}
           </div>
-          <p className="data-disclaimer">Status and quantity come from the backend. Farmer identities, individual contributions and detailed harvest-date ranges are not currently exposed.</p>
         </section>
         <section className="panel detail-map-panel"><div className="panel-heading"><div><p className="eyebrow">LOT LOCATION</p><h3>{lot.village}</h3></div></div>
           {hasCoordinates ? <PoolingMap lots={[lot]} selectedLot={lot.id} /> : <div className="map-empty-inline"><MapPin size={20} /><span>Coordinates are not available for this lot.</span></div>}
