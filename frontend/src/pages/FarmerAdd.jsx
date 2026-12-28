@@ -1,4 +1,5 @@
 import catalog from "../crops.json";
+import { matchCrop } from "../cropMatcher";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Mic, Sprout } from "lucide-react";
@@ -22,6 +23,13 @@ export default function FarmerAdd() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [cropQuery, setCropQuery] = useState("");
+  const suggestion = cropQuery.trim() && matchCrop(cropQuery);
+
+  function chooseCrop(crop) {
+    setForm(previous => ({ ...previous, crop }));
+    setCropQuery("");
+  }
 
   function handleChange(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
@@ -84,8 +92,18 @@ export default function FarmerAdd() {
       </div>
       <form className="form-panel" onSubmit={handleSubmit}>
         <div className="form-section-title"><span>01</span><div><strong>{phrase("Produce details")}</strong><small>{phrase("Tell us what you’re ready to harvest")}</small></div></div>
+        <label className="field-label"><span>{phrase("Find a crop by name")}</span>
+          <input className={inputClass} value={cropQuery} maxLength={48} placeholder="Tomato · टमाटर · தக்காளி"
+            onChange={event => { setCropQuery(event.target.value); setForm(previous => ({ ...previous, crop: "" })); }} />
+        </label>
+        <div aria-live="polite">{cropQuery.trim() && (suggestion
+          ? <button type="button" className="button button-secondary" onClick={() => chooseCrop(suggestion)}>
+              {phrase("Select suggested crop")} · {phrase(suggestion)}
+            </button>
+          : <small>{phrase("No clear match. Choose a crop below.")}</small>)}</div>
         <label className="field-label"><span>{t.crop}</span>
-          <select name="crop" value={form.crop} onChange={handleChange} className={inputClass}>
+          <select name="crop" value={form.crop} required onChange={event => chooseCrop(event.target.value)} className={inputClass}>
+            <option value="" disabled>{phrase("Choose a crop")}</option>
             {Object.keys(catalog).map((name) => <option key={name} value={name}>{phrase(name)}</option>)}
           </select>
         </label>
