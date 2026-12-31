@@ -1,5 +1,6 @@
+import { useLang } from "../../useLang";
 import { useEffect, useMemo } from "react";
-import { MapContainer, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, useMap, ZoomControl } from "react-leaflet";
 import MapMarker from "./MapMarker";
 
 function FitMarkers({ lots, selectedLot }) {
@@ -20,20 +21,23 @@ function FitMarkers({ lots, selectedLot }) {
 }
 
 export default function PoolingMap({ lots, selectedLot, onSelectLot }) {
+  const { phrase, lang } = useLang();
   const center = useMemo(() => {
     const selected = lots.find((lot) => lot.id === selectedLot) || lots[0];
     return [Number(selected.latitude), Number(selected.longitude)];
   }, [lots, selectedLot]);
 
   return (
-    <MapContainer center={center} zoom={11} scrollWheelZoom className="pooling-map">
+    <MapContainer center={center} zoom={11} scrollWheelZoom zoomControl={false} className="pooling-map">
+      <ZoomControl key={lang} position="topleft" zoomInTitle={phrase("Zoom in")} zoomOutTitle={phrase("Zoom out")} />
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        key={lang}
+        attribution={`&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ${phrase("contributors")}`}
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <FitMarkers lots={lots} selectedLot={selectedLot} />
       {lots.map((lot) => (
-        <MapMarker key={lot.id} lot={lot} eventHandlers={{ click: () => onSelectLot(lot.id) }} />
+        <MapMarker key={lot.id} lot={lot} onSelectLot={onSelectLot} />
       ))}
     </MapContainer>
   );

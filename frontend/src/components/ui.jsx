@@ -47,7 +47,8 @@ export function EmptyState({ icon: Icon = Sprout, title, description, action }) 
 }
 
 export function LoadingState({ label = "Loading your data…" }) {
-  return <div className="loading-state"><span className="spinner" />{label}</div>;
+  const { phrase } = useLang();
+  return <div className="loading-state"><span className="spinner" />{phrase(label)}</div>;
 }
 
 export function ErrorState({ message, onRetry }) {
@@ -61,5 +62,6 @@ export function ErrorState({ message, onRetry }) {
 }
 
 export function LocationText({ children }) {
-  return <span className="location-text"><MapPin size={14} />{children || "Location not available"}</span>;
+  const { phrase } = useLang();
+  return <span className="location-text"><MapPin size={14} />{children || phrase("Location not available")}</span>;
 }

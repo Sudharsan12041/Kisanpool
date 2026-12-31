@@ -35,13 +35,13 @@ export default function MyListings() {
         <div className="panel-heading"><h3>{t.simulatedPayoutTotal}<strong className="payout-total">₹{totalPayout.toLocaleString("en-IN")}</strong></h3><button className="button button-quiet" onClick={reload}><RefreshCw size={15} /> {phrase("Refresh")}</button></div>
         <div className="data-list">{listings.map((listing) =>
           <Link key={listing.id} className="data-list-row" to={`/lot/${listing.lotId}`}>
-            <span className="list-main"><strong>{phrase(listing.crop)} · {listing.quantityKg.toLocaleString()} kg</strong>
-              <small>{phrase("Lot")} #{listing.lotId} · {listing.village} · {phrase("Harvest")} {listing.harvestDate}</small></span>
+            <span className="list-main"><strong>{phrase(listing.crop)} · {listing.quantityKg.toLocaleString()} {phrase("kg")}</strong>
+              <small>{phrase("Lot")} #{listing.lotId} · {phrase(listing.village)} · {phrase("Harvest")} {listing.harvestDate}</small></span>
             {listing.simulatedPayout != null ? <span className="listing-payout">
               <span>{t.simulatedShare} <strong>₹{listing.simulatedPayout.toLocaleString("en-IN")}</strong></span>
-              <span>{listing.quantityKg.toLocaleString("en-IN")} kg × ₹{listing.unitPrice}/kg</span>
+              <span>{listing.quantityKg.toLocaleString("en-IN")} {phrase("kg")} × ₹{listing.unitPrice}/{phrase("kg")}</span>
             </span> : listing.status === "ORDERED" && <span className="listing-payout">{listing.unitPrice == null ? t.priceMissing : t.awaitingDelivery}</span>}
-            <StatusBadge status={listing.status === "OPEN" ? phrase("Pooling") : listing.status} />
+            <StatusBadge status={listing.status === "OPEN" ? "Pooling" : listing.status} />
             <ArrowRight className="list-arrow" size={17} />
           </Link>
         )}</div>

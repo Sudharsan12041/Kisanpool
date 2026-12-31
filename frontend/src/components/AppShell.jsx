@@ -57,7 +57,7 @@ const titles = {
 export default function AppShell({ role: suppliedRole }) {
   const requestedRole = suppliedRole || window.localStorage.getItem("kisanpool-role") || "farmer";
   const role = navigation[requestedRole] ? requestedRole : "farmer";
-  const { lang, setLang, t } = useLang();
+  const { lang, setLang, t, phrase } = useLang();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -78,16 +78,16 @@ export default function AppShell({ role: suppliedRole }) {
 
   return (
     <div className={`app-layout ${collapsed ? "sidebar-collapsed" : ""}`}>
-      {mobileOpen && <button className="mobile-scrim" aria-label="Close menu" onClick={closeMobile} />}
+      {mobileOpen && <button className="mobile-scrim" aria-label={phrase("Close menu")} onClick={closeMobile} />}
       <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
         <Link className="brand-lockup" aria-label="KisanPool" to="/" onClick={closeMobile}>
           <span className="brand-mark"><Leaf size={21} strokeWidth={2.2} /></span>
           <span className="brand-copy"><strong>KisanPool</strong></span>
         </Link>
-        <button className="mobile-close" aria-label="Close menu" onClick={closeMobile}><X size={19} /></button>
+        <button className="mobile-close" aria-label={phrase("Close menu")} onClick={closeMobile}><X size={19} /></button>
 
-        <div className="workspace-label">WORKSPACE</div>
-        <nav className="side-nav" aria-label={`${roleLabel} navigation`}>
+        <div className="workspace-label">{phrase("WORKSPACE")}</div>
+        <nav className="side-nav" aria-label={roleLabel}>
           {navigation[role].map(({ to, key, icon: Icon }) => (
             <NavLink
               key={to}
@@ -114,13 +114,13 @@ export default function AppShell({ role: suppliedRole }) {
           <NavLink aria-label={t.settings} title={t.settings} to="/settings" onClick={closeMobile} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}>
             <SlidersHorizontal size={19} /><span>{t.settings}</span>
           </NavLink>
-          <Link to="/" className="sidebar-role" aria-label="Switch workspace" title="Switch workspace">
+          <Link to="/" className="sidebar-role" aria-label={phrase("Switch workspace")} title={phrase("Switch workspace")}>
             <span className="role-avatar"><Leaf size={16} /></span>
             <span className="role-copy"><strong>{roleLabel}</strong><small>{t.chooseRole}</small></span>
             <ArrowLeftRight size={16} />
           </Link>
         </div>
-        <button className="collapse-toggle" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+        <button className="collapse-toggle" onClick={() => setCollapsed(!collapsed)} aria-label={phrase(collapsed ? "Expand sidebar" : "Collapse sidebar")}>
           {collapsed ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
         </button>
       </aside>
@@ -128,14 +128,14 @@ export default function AppShell({ role: suppliedRole }) {
       <div className="main-column">
         <header className="topbar">
           <div className="topbar-leading">
-            <button className="mobile-menu" aria-label="Open menu" onClick={() => setMobileOpen(true)}><Menu size={21} /></button>
+            <button className="mobile-menu" aria-label={phrase("Open menu")} onClick={() => setMobileOpen(true)}><Menu size={21} /></button>
             <div>
-              <div className="breadcrumbs"><Link to="/">Home</Link><span>/</span><span>{title}</span></div>
+              <div className="breadcrumbs"><Link to="/">{phrase("Home")}</Link><span>/</span><span>{title}</span></div>
               <h1>{title}</h1>
             </div>
           </div>
           <div className="topbar-actions">
-            <label className="language-control" aria-label="Select language">
+            <label className="language-control" aria-label={phrase("Select language")}>
               <Globe2 size={15} />
               <select value={lang} onChange={(event) => setLang(event.target.value)}>
                 <option value="en">English</option>
@@ -144,13 +144,13 @@ export default function AppShell({ role: suppliedRole }) {
               </select>
               <ChevronDown size={14} />
             </label>
-            <Link to="/notifications" className="icon-button notification-button" aria-label="Notifications"><Bell size={19} /></Link>
+            <Link to="/notifications" className="icon-button notification-button" aria-label={phrase("Notifications")}><Bell size={19} /></Link>
             <Link to="/profile" className="topbar-profile">
               <span className="profile-avatar">{roleLabel.charAt(0)}</span>
               <span className="profile-label"><strong>{roleLabel}</strong></span>
               <ChevronDown size={15} />
             </Link>
-            <Link to="/" className="help-button" aria-label="Switch role"><ArrowLeftRight size={18} /></Link>
+            <Link to="/" className="help-button" aria-label={phrase("Switch role")}><ArrowLeftRight size={18} /></Link>
           </div>
         </header>
         <main className="page-content"><AccountGate key={role} role={role}><Outlet /></AccountGate></main>

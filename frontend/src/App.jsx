@@ -1,3 +1,4 @@
+import { useLang } from "./useLang";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AppShell from "./components/AppShell";
@@ -19,10 +20,11 @@ const ProfilePage = lazy(() => import("./pages/AccountPages").then((pages) => ({
 const SettingsPage = lazy(() => import("./pages/AccountPages").then((pages) => ({ default: pages.SettingsPage })));
 
 export default function App() {
+  const { phrase } = useLang();
   return (
     <BrowserRouter>
       <OfflineBanner />
-      <Suspense fallback={<div className="loading-state"><span className="spinner" />Loading KisanPool…</div>}>
+      <Suspense fallback={<div className="loading-state"><span className="spinner" />{phrase("Loading KisanPool…")}</div>}>
         <Routes>
           <Route path="/" element={<RoleSelect />} />
           <Route element={<AppShell role="farmer" />}>

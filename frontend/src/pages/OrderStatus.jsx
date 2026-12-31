@@ -49,13 +49,13 @@ export default function OrderStatus() {
       <PageHeading eyebrow={`${t.orderNumber} #${order.orderId}`} title={phrase("Your order, at a glance.")} description={`${phrase("Lot")} #${order.lotId}`} action={<StatusBadge status={order.status} />} />
       <div className="order-detail-grid">
         <section className="panel order-summary-panel">
-          <div className="panel-heading"><div><p className="eyebrow">{phrase("ORDER SUMMARY")}</p><h3>{order.crop || "Produce order"}</h3></div><span className="order-crop-emoji">{catalog[order.crop]?.emoji || "🌿"}</span></div>
+          <div className="panel-heading"><div><p className="eyebrow">{phrase("ORDER SUMMARY")}</p><h3>{phrase(order.crop || "Produce order")}</h3></div><span className="order-crop-emoji">{catalog[order.crop]?.emoji || "🌿"}</span></div>
           <div className="order-facts">
-            <div><small>{phrase("Quantity")}</small><strong>{order.quantityKg?.toLocaleString?.() ?? order.quantityKg} kg</strong></div>
-            <div><small>{phrase("Agreed sale price")}</small><strong>{order.unitPrice != null ? `₹${order.unitPrice} / kg` : phrase("Price was not recorded")}</strong></div>
+            <div><small>{phrase("Quantity")}</small><strong>{order.quantityKg?.toLocaleString?.() ?? order.quantityKg} {phrase("kg")}</strong></div>
+            <div><small>{phrase("Agreed sale price")}</small><strong>{order.unitPrice != null ? `₹${order.unitPrice} / ${phrase("kg")}` : phrase("Price was not recorded")}</strong></div>
             {order.totalPrice != null && <div><small>{phrase("Demo order total")}</small><strong>₹{order.totalPrice.toLocaleString("en-IN")}</strong></div>}
-            <div><small>{phrase("Harvest date")}</small><strong>{order.harvestDate || "Not provided"}</strong></div>
-            <div><small>{phrase("Pickup location")}</small><strong><MapPin size={14} />{order.village || "Not provided"}</strong></div>
+            <div><small>{phrase("Harvest date")}</small><strong>{order.harvestDate || phrase("Not provided")}</strong></div>
+            <div><small>{phrase("Pickup location")}</small><strong><MapPin size={14} />{phrase(order.village || "Not provided")}</strong></div>
           </div>
           {!delivered && (
             <div className="otp-card"><span className="otp-shield"><ShieldCheck size={19} /></span><div><small>{phrase("Share this OTP with your assigned agent")}</small><strong>{order.otp}</strong><span>{phrase("Only provide this code when your produce arrives.")}</span></div></div>

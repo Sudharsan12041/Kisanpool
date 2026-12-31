@@ -60,7 +60,7 @@ export default function BuyerLots() {
       if (location !== "all" && lot.village !== location) return false;
       if (Number(minimum) > 0 && Number(lot.totalKg) < Number(minimum)) return false;
       const query = search.trim().toLowerCase();
-      return !query || `${phrase(lot.crop)} ${lot.village}`.toLowerCase().includes(query);
+      return !query || `${lot.crop} ${phrase(lot.crop)} ${lot.village} ${phrase(lot.village)}`.toLowerCase().includes(query);
     });
     return filtered.sort((a, b) => {
       if (sort === "price-low") return a.priceMin - b.priceMin;
@@ -90,14 +90,14 @@ export default function BuyerLots() {
       <section className="marketplace-section">
         <div className="marketplace-toolbar">
           <div className="marketplace-title"><div><p className="eyebrow">{phrase("MARKETPLACE")}</p><h3>{phrase("Explore pooled lots")} <span className="result-count">{available.length}</span></h3></div></div>
-          <div className="search-field"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={phrase("Search crop or location")} aria-label="Search by crop or location" /></div>
+          <div className="search-field"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={phrase("Search crop or location")} aria-label={phrase("Search by crop or location")} /></div>
         </div>
         <div className="filter-toolbar">
           <span className="filter-label"><SlidersHorizontal size={15} /> {phrase("Filter by")}</span>
-          <select value={crop} onChange={(event) => setCrop(event.target.value)} aria-label="Filter by crop" className="filter-select"><option value="all">{phrase("All crops")}</option>{Object.keys(catalog).map((name) => <option key={name} value={name}>{phrase(name)}</option>)}</select>
-          <select value={location} onChange={(event) => setLocation(event.target.value)} aria-label="Filter by location" className="filter-select"><option value="all">{phrase("All locations")}</option>{locations.map((item) => <option key={item}>{item}</option>)}</select>
-          <input type="number" min="0" value={minimum} onChange={(event) => setMinimum(event.target.value)} placeholder={phrase("Min. kg")} aria-label="Minimum available quantity in kilograms" className="filter-select filter-number" />
-          <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort lots" className="filter-select sort-select"><option value="recommended">{phrase("Recommended")}</option><option value="price-low">{phrase("Price: low to high")}</option><option value="price-high">{phrase("Price: high to low")}</option><option value="quantity">{phrase("Most quantity")}</option></select>
+          <select value={crop} onChange={(event) => setCrop(event.target.value)} aria-label={phrase("Filter by crop")} className="filter-select"><option value="all">{phrase("All crops")}</option>{Object.keys(catalog).map((name) => <option key={name} value={name}>{phrase(name)}</option>)}</select>
+          <select value={location} onChange={(event) => setLocation(event.target.value)} aria-label={phrase("Filter by location")} className="filter-select"><option value="all">{phrase("All locations")}</option>{locations.map((item) => <option key={item} value={item}>{phrase(item)}</option>)}</select>
+          <input type="number" min="0" value={minimum} onChange={(event) => setMinimum(event.target.value)} placeholder={phrase("Min. kg")} aria-label={phrase("Minimum available quantity in kilograms")} className="filter-select filter-number" />
+          <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label={phrase("Sort lots")} className="filter-select sort-select"><option value="recommended">{phrase("Recommended")}</option><option value="price-low">{phrase("Price: low to high")}</option><option value="price-high">{phrase("Price: high to low")}</option><option value="quantity">{phrase("Most quantity")}</option></select>
         </div>
         <label className="agent-picker field-label">{phrase("Delivery agent for your order")}
           <select className="form-control" value={agentId} onChange={(event) => setAgentId(event.target.value)}>

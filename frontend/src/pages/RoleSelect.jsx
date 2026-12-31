@@ -10,13 +10,13 @@ const roles = [
 ];
 
 export default function RoleSelect() {
-  const { lang, setLang, t } = useLang();
+  const { lang, setLang, t, phrase } = useLang();
   return (
     <div className="landing-page" lang={lang}>
       <header className="landing-nav">
         <Link className="brand-lockup" to="/"><span className="brand-mark"><Sprout /></span><strong>KisanPool</strong></Link>
         <label className="language-control"><Globe2 size={16} />
-          <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Language">
+          <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label={phrase("Language")}>
             <option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option>
           </select>
         </label>

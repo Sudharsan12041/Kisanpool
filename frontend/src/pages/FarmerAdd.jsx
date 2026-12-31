@@ -13,7 +13,7 @@ const VILLAGES = [
 const inputClass = "form-control";
 
 export default function FarmerAdd() {
-  const { t, phrase, errorText } = useLang();
+  const { t, lang, phrase, errorText } = useLang();
   const [form, setForm] = useState({
     crop: "Tomato",
     quantityKg: "",
@@ -39,15 +39,15 @@ export default function FarmerAdd() {
   function startListening() {
     if (!SpeechRecognition) return;
     const recognition = new SpeechRecognition();
-    recognition.lang = "en-IN";
+    recognition.lang = `${lang}-IN`;
     recognition.onresult = (event) => {
       const spoken = event.results[0][0].transcript;
-      const village = VILLAGES.find((name) => spoken.toLowerCase().includes(name.toLowerCase()));
+      const village = VILLAGES.find((name) => spoken.toLowerCase().includes(name.toLowerCase()) || spoken.includes(phrase(name)));
       if (village) {
         setForm((previous) => ({ ...previous, location: village }));
         setError("");
       } else {
-        setError(`Heard "${spoken}", which is not a known village. Choose a location from the list.`);
+        setError("Village not recognized. Choose a location from the list.");
       }
     };
     recognition.onerror = () => setError("Could not hear you. Please try again.");
@@ -73,7 +73,7 @@ export default function FarmerAdd() {
         <span className="success-mark"><Check size={26} /></span>
         <p className="eyebrow">{phrase("LISTING ADDED")}</p>
         <h2>{phrase("Your harvest is in the pool.")}</h2>
-        <p className="success-copy">{form.quantityKg} kg · {phrase(form.crop)} · {phrase("Lot")} <strong>#{result.lotId}</strong> · {result.totalKg.toLocaleString()} kg · {phrase(result.status === "READY" ? "Ready" : "Pooling")}</p>
+        <p className="success-copy">{form.quantityKg} {phrase("kg")} · {phrase(form.crop)} · {phrase("Lot")} <strong>#{result.lotId}</strong> · {result.totalKg.toLocaleString()} {phrase("kg")} · {phrase(result.status === "READY" ? "Ready" : "Pooling")}</p>
         <Link className="button button-primary button-large" to="/farmer/listings">{t.myListings} <ArrowRight size={17} /></Link>
         <button className="text-button" onClick={() => setResult(null)}>{phrase("Add another listing")}</button>
       </section>
@@ -108,15 +108,15 @@ export default function FarmerAdd() {
           </select>
         </label>
         <label className="field-label"><span>{t.quantityKg}</span>
-          <div className="input-suffix"><input type="number" name="quantityKg" value={form.quantityKg} onChange={handleChange} required min="1" max="100000" placeholder="e.g. 250" className={inputClass} /><span>kg</span></div>
+          <div className="input-suffix"><input type="number" name="quantityKg" value={form.quantityKg} onChange={handleChange} required min="1" max="100000" placeholder={phrase("e.g. 250")} className={inputClass} /><span>{phrase("kg")}</span></div>
         </label>
         <div className="form-section-title form-section-spaced"><span>02</span><div><strong>{phrase("Harvest & location")}</strong><small>{phrase("Help us find the right nearby pool")}</small></div></div>
         <label className="field-label"><span>{t.location}</span>
           <div className="location-field">
             <select name="location" value={form.location} onChange={handleChange} required className={inputClass}>
-              {VILLAGES.map((village) => <option key={village} value={village}>{village}</option>)}
+              {VILLAGES.map((village) => <option key={village} value={village}>{phrase(village)}</option>)}
             </select>
-            {SpeechRecognition && <button type="button" className="icon-button mic-button" onClick={startListening} aria-label="Select village using voice"><Mic size={18} /></button>}
+            {SpeechRecognition && <button type="button" className="icon-button mic-button" onClick={startListening} aria-label={phrase("Select village using voice")}><Mic size={18} /></button>}
           </div>
           <small className="field-note">{phrase("Choose one of the mapped locations so your produce can join a nearby lot.")}</small>
         </label>

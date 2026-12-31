@@ -35,7 +35,7 @@ export default function MyOrders({ deliveries = false }) {
       {orders.length ? <div className="data-list">
         {orders.map((order) => {
           const content = <>
-            <span className="list-main"><strong>{phrase("Order")} #{order.orderId}</strong><small>{phrase(order.crop)} · {order.village}</small></span>
+            <span className="list-main"><strong>{phrase("Order")} #{order.orderId}</strong><small>{phrase(order.crop)} · {phrase(order.village)}</small></span>
             <StatusBadge status={order.status} />
           </>;
           if (deliveries && order.status === "DELIVERED") {

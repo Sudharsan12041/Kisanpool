@@ -1,6 +1,8 @@
+import { useLang } from "../useLang";
 import { useEffect, useState } from "react";
 
 export default function OfflineBanner() {
+  const { phrase } = useLang();
   // navigator.onLine is the browser's own "am I connected?" flag
   const [online, setOnline] = useState(navigator.onLine);
 
@@ -24,7 +26,7 @@ export default function OfflineBanner() {
 
   return (
     <div className="offline-banner" role="status">
-      You are offline. Some features may not work.
+      {phrase("You are offline. Some features may not work.")}
     </div>
   );
 }
